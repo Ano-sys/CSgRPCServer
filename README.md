@@ -1,40 +1,40 @@
-# CSgRPCServer – Ausführliche Erklärung
+# CSgRPCServer - Detailed Explanation
 
-## Vorabinfo
-Dieses Projekt ist Teil von [CSgRPCService](https://github.com/Ano-sys/CSgRPCService.git).
+## Preliminary Info
+This project is part of [CSgRPCService](https://github.com/Ano-sys/CSgRPCService.git).
 
-## Beschreibung
- Der Server hostet den RPC-Service `SimpleCommunicationService`, nimmt Nachrichten vom [Client](https://github.com/Ano-sys/CSgRPCClient.git) entgegen und schreibt sie in die Konsole.
+## Description
+The server hosts the RPC service `SimpleCommunicationService`, receives messages from the [client](https://github.com/Ano-sys/CSgRPCClient.git), and writes them to the console.
 
-## Zweck des Servers
+## Purpose of the Server
 
-Der Server demonstriert, wie ein C#-Dienst:
+The server demonstrates how a C# service:
 
-- einen in Proto definierten Service implementiert,
-- über einen Port (`localhost:7156`) lauscht,
-- eingehende Requests verarbeitet,
-- und kontrolliert wieder herunterfährt.
+- implements a service defined in a proto file,
+- listens on a port (`localhost:7156`),
+- processes incoming requests,
+- and shuts down in a controlled way.
 
-Im aktuellen Stand ist die Serverlogik absichtlich einfach: Nachricht empfangen und ausgeben.
+In its current state, the server logic is intentionally simple: receive and print a message.
 
 ---
 
-## Relevante Dateien
+## Relevant Files
 
 - `CSgRPCServer/Program.cs`  
-  Enthält Service-Implementierung, Serveraufbau, Start und Stop.
+  Contains the service implementation, server setup, start, and stop logic.
 
 - `../Protos/SimpleCommunication.proto`  
-  Definiert den Servicevertrag (`SendMessage`).
+  Defines the service contract (`SendMessage`).
 
-- `CSgRPCServer/obj/.../SimpleCommunication.cs` und `SimpleCommunicationGrpc.cs`  
-  Generierte Typen aus der Proto-Datei.
+- `CSgRPCServer/obj/.../SimpleCommunication.cs` and `SimpleCommunicationGrpc.cs`  
+  Generated types from the proto file.
 
 ---
 
-## Codeaufbau im Detail
+## Code Structure in Detail
 
-## 1) Service-Implementierung: `SimpleCommunicationServiceImpl`
+## 1) Service Implementation: `SimpleCommunicationServiceImpl`
 
 ```csharp
 internal sealed class SimpleCommunicationServiceImpl : SimpleCommunicationService.SimpleCommunicationServiceBase
@@ -47,12 +47,12 @@ internal sealed class SimpleCommunicationServiceImpl : SimpleCommunicationServic
 }
 ```
 
-Aufgabe:
+Purpose:
 
-- Erbt vom generierten Service-Base-Typ.
-- Überschreibt die RPC-Methode `SendMessage`.
-- Schreibt Absenderinfo (`context.Peer`) und Nachricht (`request.Message`) auf die Konsole.
-- Liefert ein leeres Erfolgsresultat (`Empty`) zurück.
+- Inherits from the generated service base type.
+- Overrides the RPC method `SendMessage`.
+- Writes sender info (`context.Peer`) and the message (`request.Message`) to the console.
+- Returns an empty success result (`Empty`).
 
 ## 2) `ParseConnection`
 
@@ -63,14 +63,14 @@ internal static class ParseConnection
 }
 ```
 
-Aufgabe:
+Purpose:
 
-- Baut nur die Anzeige für Host:Port, z. B. `localhost:7156`.
-- Wird für die Statusmeldung beim Serverstart verwendet.
+- Builds the display value for host:port, e.g. `localhost:7156`.
+- Used for the status message when the server starts.
 
 ## 3) `RPCServer`
 
-### Konstruktor
+### Constructor
 
 ```csharp
 public RPCServer(string host, int port)
@@ -83,68 +83,68 @@ public RPCServer(string host, int port)
 }
 ```
 
-Aufgabe:
+Purpose:
 
-- Registriert den Service (`BindService`).
-- Öffnet den angegebenen Port.
-- Nutzt unverschlüsselte Credentials (`Insecure`) für lokale Demo-Szenarien.
+- Registers the service (`BindService`).
+- Opens the specified port.
+- Uses unencrypted credentials (`Insecure`) for local demo scenarios.
 
-### Lebenszyklus
+### Lifecycle
 
 ```csharp
 public void Start() => server.Start();
 public Task StopAsync() => server.ShutdownAsync();
 ```
 
-- `Start`: Beginnt das Lauschen auf dem Port.
-- `StopAsync`: Fährt den Server sauber herunter.
+- `Start`: Begins listening on the port.
+- `StopAsync`: Shuts down the server cleanly.
 
 ## 4) `Program.Main`
 
-Ablauf:
+Flow:
 
-1. Setzt `host = "localhost"`, `port = 7156`.
-2. Erstellt und startet `RPCServer`.
-3. Schreibt Statusmeldung in die Konsole.
-4. Wartet auf Enter.
-5. Führt `ShutdownAsync()` aus.
+1. Sets `host = "localhost"`, `port = 7156`.
+2. Creates and starts `RPCServer`.
+3. Writes a status message to the console.
+4. Waits for Enter.
+5. Executes `ShutdownAsync()`.
 
-Das ergibt einen kontrollierten, einfachen Server-Lifecycle für Tests.
-
----
-
-## Laufzeitverhalten
-
-- Solange der Server läuft, können Clients `SendMessage` aufrufen.
-- Jede empfangene Nachricht wird sofort in der Serverkonsole angezeigt.
-- Nach Enter beendet sich der Server sauber.
+This results in a controlled, simple server lifecycle for tests.
 
 ---
 
-## Server starten
+## Runtime Behavior
 
-Vom Workspace-Root aus:
+- As long as the server is running, clients can call `SendMessage`.
+- Every received message is shown immediately in the server console.
+- After pressing Enter, the server shuts down cleanly.
+
+---
+
+## Start the Server
+
+From the workspace root:
 
 ```powershell
 dotnet run --project .\csgrpcserver\CSgRPCServer\CSgRPCServer.csproj
 ```
 
-Danach kann der Client Nachrichten an `localhost:7156` senden.
+After that, the client can send messages to `localhost:7156`.
 
 ---
 
-## Typische Erweiterungen im Server
+## Typical Server Extensions
 
-Sinnvolle nächste Schritte:
+Useful next steps:
 
-1. **TLS aktivieren** (statt `Insecure`) für echte Umgebungen.
-2. **Validierung** eingehender Daten (z. B. leere/zu große Payloads).
-3. **Logging/Tracing** strukturiert erfassen.
-4. **Graceful Shutdown bei Signalen** (`Ctrl+C`) robust handhaben.
-5. **Weitere RPC-Methoden** (Request/Response, Streaming) ergänzen.
+1. **Enable TLS** (instead of `Insecure`) for real environments.
+2. **Validate** incoming data (e.g. empty/oversized payloads).
+3. Capture **logging/tracing** in a structured way.
+4. Handle **graceful shutdown on signals** (`Ctrl+C`) robustly.
+5. Add **more RPC methods** (request/response, streaming).
 
 ---
 
-## Kurzfazit
+## Short Conclusion
 
-Dieser Server ist eine kompakte, verständliche Basis für gRPC in C#: Service implementieren, Port bereitstellen, Requests verarbeiten und sauber beenden. Ideal als Ausgangspunkt für echte Service-Architekturen.
+This server is a compact, understandable foundation for gRPC in C#: implement a service, expose a port, process requests, and stop cleanly. Ideal as a starting point for real service architectures.
